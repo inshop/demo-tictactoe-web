@@ -1,7 +1,10 @@
 import type {
   GameState,
+  LatestGame,
   Player,
+  PlayerStats,
   ServerClient,
+  ServerError,
   ServerResult,
 } from '../src/client/server-client';
 
@@ -10,12 +13,17 @@ export interface FakeServerClient extends ServerClient {
   addGame(creator: Player, opponent?: Player): GameState;
   game(id: string): GameState | undefined;
   games(): GameState[];
+  setStats(players: PlayerStats[], latestGames: LatestGame[]): void;
+  failStats(error: ServerError): void;
 }
 
 // An in-memory server that follows docs/protocol.md of demo-tictactoe-server.
 export function createFakeServerClient(): FakeServerClient {
   const players = new Map<string, Player>();
   const games = new Map<string, GameState>();
+  let playerStats: PlayerStats[] = [];
+  let latestGames: LatestGame[] = [];
+  let statsError: ServerError | null = null;
   let counter = 0;
   const nextId = (prefix: string) => `${prefix}-${String(++counter)}`;
 
@@ -58,11 +66,26 @@ export function createFakeServerClient(): FakeServerClient {
     return Promise.resolve(answer(game, player));
   }
 
+  function stats<T>(rows: T[]): Promise<ServerResult<T[]>> {
+    return Promise.resolve(
+      statsError === null ? ok(rows) : { ok: false, error: statsError },
+    );
+  }
+
   return {
     addPlayer,
     addGame,
     game: (id) => games.get(id),
     games: () => [...games.values()],
+    setStats: (players, latest) => {
+      playerStats = players;
+      latestGames = latest;
+    },
+    failStats: (error) => {
+      statsError = error;
+    },
+    getPlayerStats: () => stats(playerStats),
+    getLatestGames: () => stats(latestGames),
     createPlayer: (name) => Promise.resolve(ok(addPlayer(name))),
     createGame: (token) => {
       const player = players.get(token);

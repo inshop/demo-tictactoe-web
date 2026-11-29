@@ -9,4 +9,7 @@
 - New game on the home page opens `/game/<id>` with a link to send, a copy button and 'Waiting for a friend to join'.
 - Opening `/game/<id>` asks for a name, joins the game and shows both names; a 404 shows 'Game not found' and a 409 shows 'This game is not available'.
 - HTTP server client for players and games, with typed results.
+- New page `/stats` with a table of games played, wins, losses and draws per player and a list of the latest games, with loading, 'No games yet' and error states.
+- A 'Stats' link on the home page and a 'Home' link on the stats page.
+- Stats calls (`GET /stats/players`, `GET /stats/games`) in the HTTP server client.
 - Installs use `npm ci` with the committed `package-lock.json`.

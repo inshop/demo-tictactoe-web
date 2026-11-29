@@ -33,6 +33,15 @@ describe('Home', () => {
     expect(heading).toBeInTheDocument();
   });
 
+  it('links to the stats page', () => {
+    render(<Home />);
+
+    expect(screen.getByRole('link', { name: 'Stats' })).toHaveAttribute(
+      'href',
+      '/stats',
+    );
+  });
+
   it('asks for a name, creates the player and keeps it', async () => {
     const user = userEvent.setup();
     render(
