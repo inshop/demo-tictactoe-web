@@ -24,6 +24,25 @@ export interface GameState {
   winner: Mark | null;
 }
 
+export interface PlayerStats {
+  id: string;
+  name: string;
+  played: number;
+  wins: number;
+  losses: number;
+  draws: number;
+}
+
+export interface LatestGame {
+  id: string;
+  xName: string;
+  oName: string | null;
+  status: 'finished' | 'abandoned';
+  result: 'win' | 'draw' | null;
+  winnerName: string | null;
+  finishedAt: string;
+}
+
 // not-found is 404, conflict is 409, rejected is any other 4xx,
 // unreachable is a network failure or a 5xx.
 export type ServerError = 'not-found' | 'conflict' | 'rejected' | 'unreachable';
@@ -36,4 +55,6 @@ export interface ServerClient {
   createGame(token: string): Promise<ServerResult<GameState>>;
   joinGame(gameId: string, token: string): Promise<ServerResult<GameState>>;
   getGame(gameId: string, token: string): Promise<ServerResult<GameState>>;
+  getPlayerStats(): Promise<ServerResult<PlayerStats[]>>;
+  getLatestGames(): Promise<ServerResult<LatestGame[]>>;
 }

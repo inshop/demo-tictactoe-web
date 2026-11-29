@@ -3,8 +3,10 @@
 import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
+import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import NextLink from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { NamePrompt } from '../components/name-prompt';
@@ -30,6 +32,9 @@ export default function Home() {
       <Typography variant="h1" component="h1">
         Tic-tac-toe
       </Typography>
+      <Link component={NextLink} href="/stats">
+        Stats
+      </Link>
       {player === null && (
         <NamePrompt onSubmit={register} error={registerError} />
       )}

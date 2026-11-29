@@ -92,6 +92,57 @@ describe('createHttpClient', () => {
     expect(request.headers.get('Authorization')).toBe('Bearer t2');
   });
 
+  it('reads the player stats with no token', async () => {
+    const rows = [
+      { id: 'p1', name: 'Alice', played: 3, wins: 2, losses: 1, draws: 0 },
+    ];
+    const { client, only } = setup(200, rows);
+
+    const result = await client.getPlayerStats();
+
+    expect(result).toEqual({ ok: true, value: rows });
+    const request = only();
+    expect(request.url).toBe('http://server.test/stats/players');
+    expect(request.method).toBe('GET');
+    expect(request.headers.has('Authorization')).toBe(false);
+  });
+
+  it('reads the latest games with no token', async () => {
+    const rows = [
+      {
+        id: 'g1',
+        xName: 'Alice',
+        oName: 'Bob',
+        status: 'finished',
+        result: 'win',
+        winnerName: 'Alice',
+        finishedAt: '2026-05-01T10:00:00.000Z',
+      },
+    ];
+    const { client, only } = setup(200, rows);
+
+    const result = await client.getLatestGames();
+
+    expect(result).toEqual({ ok: true, value: rows });
+    const request = only();
+    expect(request.url).toBe('http://server.test/stats/games');
+    expect(request.method).toBe('GET');
+    expect(request.headers.has('Authorization')).toBe(false);
+  });
+
+  it('maps a 500 on the stats calls to unreachable', async () => {
+    const { client } = setup(500, { message: 'no' });
+
+    expect(await client.getPlayerStats()).toEqual({
+      ok: false,
+      error: 'unreachable',
+    });
+    expect(await client.getLatestGames()).toEqual({
+      ok: false,
+      error: 'unreachable',
+    });
+  });
+
   it.each([
     [404, 'not-found'],
     [409, 'conflict'],

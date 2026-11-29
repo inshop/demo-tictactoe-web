@@ -38,11 +38,11 @@ Today: `settings.serverUrl` is the only setting. `src/app/server-client-context.
 
 One path: `src/client`, the only place that calls the server over HTTP and socket.io, behind an interface that tests replace with a fake.
 
-- `src/client/server-client.ts` is the interface `ServerClient` (`createPlayer`, `createGame`, `joinGame`, `getGame`), the shapes of `docs/protocol.md` of demo-tictactoe-server (`Player`, `GameState`) and `ServerResult`. A call returns `{ ok: true, value }` or `{ ok: false, error }`, and never throws. The errors are `not-found` (404), `conflict` (409), `rejected` (any other 4xx) and `unreachable` (a network failure or a 5xx).
-- `src/client/http-client.ts` is the HTTP part. `createHttpClient({ baseUrl, fetch })` sends the JSON calls of the protocol and puts the token in an `Authorization: Bearer` header.
+- `src/client/server-client.ts` is the interface `ServerClient` (`createPlayer`, `createGame`, `joinGame`, `getGame`, `getPlayerStats`, `getLatestGames`), the shapes of `docs/protocol.md` of demo-tictactoe-server (`Player`, `GameState`, `PlayerStats`, `LatestGame`) and `ServerResult`. A call returns `{ ok: true, value }` or `{ ok: false, error }`, and never throws. The errors are `not-found` (404), `conflict` (409), `rejected` (any other 4xx) and `unreachable` (a network failure or a 5xx).
+- `src/client/http-client.ts` is the HTTP part. `createHttpClient({ baseUrl, fetch })` sends the JSON calls of the protocol and puts the token in an `Authorization: Bearer` header. The two stats calls (`GET /stats/players`, `GET /stats/games`) need no token and send no `limit`, so the server default applies.
 - `src/app/server-client-context.tsx` is the one way a page gets the client: `useServerClient()`. Its default is the HTTP client on `settings.serverUrl`. `ServerClientProvider` replaces it, and tests give it the in-memory `test/fake-server-client.ts`.
 
-Today: the HTTP calls for players and games are built. socket.io comes with the game task.
+Today: the HTTP calls for players, games and stats are built. socket.io comes with the game task.
 
 ### Player identity
 
@@ -58,6 +58,7 @@ Today:
 
 - The home page `src/app/page.tsx` shows the name prompt on a first visit, then 'Playing as <name>' and a 'New game' button. New game creates a game and opens `/game/<id>`.
 - The game page `src/app/game/[id]` loads the game with `GET`. A player who holds no seat joins it. The creator opening the link only sees it. While the game waits it shows the full link, a copy button and 'Waiting for a friend to join'. When both seats are taken it shows both names. A 404 shows 'Game not found' and a 409 shows 'This game is not available', each with a way back home. It does not poll.
-- The views are in `src/components`: `name-prompt`, `playing-as`, `invite-link`, `seated-players` and `game-error`.
+- The stats page `src/app/stats` (`/stats`) loads `getPlayerStats` and `getLatestGames` together through `useServerClient()` in `use-stats.ts`. It shows a loading spinner, then 'Something went wrong. Try again.' when either call fails, 'No games yet' when there are no latest games, otherwise `player-stats-table` and `latest-games-list`. An abandoned game shows 'Abandoned', a draw 'Draw', and a win the winner's name. The home page has a 'Stats' link and the stats page a 'Home' link.
+- The views are in `src/components`: `name-prompt`, `playing-as`, `invite-link`, `seated-players`, `game-error`, `player-stats-table` and `latest-games-list`.
 
-The board, the real-time updates and the stats page are filled in by their tasks.
+The board and the real-time updates are filled in by their task.

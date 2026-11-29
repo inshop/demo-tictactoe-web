@@ -55,5 +55,7 @@ export function createHttpClient({
       }),
     getGame: (gameId, token) =>
       call(gamePath(gameId), { method: 'GET', headers: bearer(token) }),
+    getPlayerStats: () => call('/stats/players', { method: 'GET' }),
+    getLatestGames: () => call('/stats/games', { method: 'GET' }),
   };
 }
