@@ -9,8 +9,6 @@
     "@emotion/cache",
     // Peer dependency of @testing-library/react, never imported directly.
     "@testing-library/dom",
-    // Named by the project base for the UI tests of later tasks.
-    "@testing-library/user-event",
     // Loaded by Next.js at runtime, never imported directly.
     "react-dom",
     "@types/react-dom",

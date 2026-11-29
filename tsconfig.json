@@ -14,6 +14,7 @@
     "skipLibCheck": true,
     "incremental": true,
     "noEmit": true,
+    "allowJs": true,
     "plugins": [{ "name": "next" }]
   },
   "include": [

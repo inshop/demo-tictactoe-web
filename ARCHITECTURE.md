@@ -32,20 +32,32 @@ Each later task fills in its own mechanism and updates its `Today` line in the s
 
 One path: `src/config/settings.ts` exports `settings`. It reads `NEXT_PUBLIC_SERVER_URL`, the address of demo-tictactoe-server, and holds its default `http://localhost:3001` in one constant. An empty value falls back to the default. No other file reads `process.env`. `.env.example` names the setting.
 
-Today: `settings.serverUrl` is the only setting. Nothing reads it yet.
+Today: `settings.serverUrl` is the only setting. `src/app/server-client-context.tsx` is the one place that reads it, for the base address of the HTTP client.
 
 ### Server client
 
 One path: `src/client`, the only place that calls the server over HTTP and socket.io, behind an interface that tests replace with a fake.
 
-Today: not built. It is filled in by the server client task.
+- `src/client/server-client.ts` is the interface `ServerClient` (`createPlayer`, `createGame`, `joinGame`, `getGame`), the shapes of `docs/protocol.md` of demo-tictactoe-server (`Player`, `GameState`) and `ServerResult`. A call returns `{ ok: true, value }` or `{ ok: false, error }`, and never throws. The errors are `not-found` (404), `conflict` (409), `rejected` (any other 4xx) and `unreachable` (a network failure or a 5xx).
+- `src/client/http-client.ts` is the HTTP part. `createHttpClient({ baseUrl, fetch })` sends the JSON calls of the protocol and puts the token in an `Authorization: Bearer` header.
+- `src/app/server-client-context.tsx` is the one way a page gets the client: `useServerClient()`. Its default is the HTTP client on `settings.serverUrl`. `ServerClientProvider` replaces it, and tests give it the in-memory `test/fake-server-client.ts`.
+
+Today: the HTTP calls for players and games are built. socket.io comes with the game task.
 
 ### Player identity
 
-Today: not built. It is filled in by the task that adds the player identity.
+One path: `src/client/player-storage.ts` keeps the player `{ id, name, token }` in `localStorage` under the one key `tictactoe.player`. There is no registration. On a first visit the page asks for a name of 1 to 20 characters and `useStoredPlayer` in `src/app/use-stored-player.ts` calls `POST /players` and stores the answer. Later visits read the stored player and reuse it. `readStoredPlayer` returns the same object until the stored string changes, so React can read it with `useSyncExternalStore`.
+
+Today: built for the home page and the game page. A stored token is not checked against the server.
 
 ### Pages
 
 One path: a page in `src/app` gets its data and callbacks from `client` and passes them as props to views in `src/components`. The root layout `src/app/layout.tsx` wraps every page in the MUI theme (`src/app/theme.ts`) through the App Router cache provider of `@mui/material-nextjs`.
 
-Today: the home page `src/app/page.tsx` shows the title Tic-tac-toe as a placeholder for the lobby. The lobby, the game and the stats pages are filled in by their tasks.
+Today:
+
+- The home page `src/app/page.tsx` shows the name prompt on a first visit, then 'Playing as <name>' and a 'New game' button. New game creates a game and opens `/game/<id>`.
+- The game page `src/app/game/[id]` loads the game with `GET`. A player who holds no seat joins it. The creator opening the link only sees it. While the game waits it shows the full link, a copy button and 'Waiting for a friend to join'. When both seats are taken it shows both names. A 404 shows 'Game not found' and a 409 shows 'This game is not available', each with a way back home. It does not poll.
+- The views are in `src/components`: `name-prompt`, `playing-as`, `invite-link`, `seated-players` and `game-error`.
+
+The board, the real-time updates and the stats page are filled in by their tasks.
