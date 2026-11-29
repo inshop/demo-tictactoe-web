@@ -50,7 +50,43 @@ export type ServerError = 'not-found' | 'conflict' | 'rejected' | 'unreachable';
 export type ServerResult<T> =
   { ok: true; value: T } | { ok: false; error: ServerError };
 
-export interface ServerClient {
+// The socket events of docs/protocol.md reach the page through these shapes.
+export interface GameOver {
+  result: 'win' | 'draw';
+  winnerId: string | null;
+}
+
+export interface GameSocketError {
+  code: string;
+  message: string;
+}
+
+export interface GameListener {
+  onState(game: GameState): void;
+  onOver(over: GameOver): void;
+  onError(error: GameSocketError): void;
+  onRematchOffered(): void;
+  onRematchStarted(newGameId: string): void;
+  onOpponentLeft(): void;
+}
+
+export interface GameConnection {
+  move(cell: number): void;
+  rematch(): void;
+  close(): void;
+}
+
+export interface GameSocket {
+  // Joins the game on the socket as soon as it connects, and again after a
+  // reconnect. Nothing connects before this is called.
+  connectGame(
+    gameId: string,
+    token: string,
+    listener: GameListener,
+  ): GameConnection;
+}
+
+export interface ServerClient extends GameSocket {
   createPlayer(name: string): Promise<ServerResult<Player>>;
   createGame(token: string): Promise<ServerResult<GameState>>;
   joinGame(gameId: string, token: string): Promise<ServerResult<GameState>>;

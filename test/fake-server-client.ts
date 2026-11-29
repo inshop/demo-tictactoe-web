@@ -7,8 +7,9 @@ import type {
   ServerError,
   ServerResult,
 } from '../src/client/server-client';
+import { createFakeGameSocket, type FakeGameSocket } from './fake-game-socket';
 
-export interface FakeServerClient extends ServerClient {
+export interface FakeServerClient extends ServerClient, FakeGameSocket {
   addPlayer(name: string): Player;
   addGame(creator: Player, opponent?: Player): GameState;
   game(id: string): GameState | undefined;
@@ -73,6 +74,7 @@ export function createFakeServerClient(): FakeServerClient {
   }
 
   return {
+    ...createFakeGameSocket(),
     addPlayer,
     addGame,
     game: (id) => games.get(id),

@@ -1,4 +1,9 @@
-import type { ServerClient, ServerError, ServerResult } from './server-client';
+import type {
+  GameSocket,
+  ServerClient,
+  ServerError,
+  ServerResult,
+} from './server-client';
 
 interface HttpClientOptions {
   baseUrl: string;
@@ -20,7 +25,7 @@ function bearer(token: string): Record<string, string> {
 export function createHttpClient({
   baseUrl,
   fetch: fetchFn = globalThis.fetch.bind(globalThis),
-}: HttpClientOptions): ServerClient {
+}: HttpClientOptions): Omit<ServerClient, keyof GameSocket> {
   const root = baseUrl.replace(/\/+$/, '');
 
   async function call<T>(

@@ -22,7 +22,10 @@ The app answers on http://localhost:3000.
 
 1. Open the app and type a name. There is no registration. The name and the player the server gives you are kept in the browser (`localStorage`), so you are not asked again.
 2. Press **New game**. The game page shows a link to send.
-3. Your friend opens the link, types a name and joins. Both names then show on the page.
+3. Your friend opens the link, types a name and joins. The board appears for both of you at once.
+4. Take turns: click an empty cell on your turn. Both boards follow the server in real time.
+5. When the game ends, a popup says 'You won', 'You lost' or 'Draw'. **Play again** asks your opponent for a rematch, and the new game opens when they agree.
+6. If your opponent leaves, a popup says 'Your opponent left the game'. **Play again** there starts a new game with a new link.
 
 ## Checks
 

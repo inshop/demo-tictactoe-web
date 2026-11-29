@@ -1,21 +1,13 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeServerClient } from '../../../../test/fake-server-client';
+import { renderGame } from '../../../../test/render-game';
 import { readStoredPlayer, storePlayer } from '../../../client/player-storage';
-import { ServerClientProvider } from '../../server-client-context';
-import { GameScreen } from './game-screen';
 
-function renderGame(
-  fake: ReturnType<typeof createFakeServerClient>,
-  gameId: string,
-) {
-  render(
-    <ServerClientProvider client={fake}>
-      <GameScreen gameId={gameId} />
-    </ServerClientProvider>,
-  );
-}
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 describe('GameScreen', () => {
   beforeEach(() => {
