@@ -5,7 +5,7 @@ The web client of demo-tictactoe-server, built with Next.js (App Router) and MUI
 ## Setup
 
 1. Use Node 24 (see `.nvmrc`).
-2. Install the dependencies: `npm install`.
+2. Install the dependencies: `npm ci`.
 3. Optional: `cp .env.example .env.local` and set `NEXT_PUBLIC_SERVER_URL`, the address of demo-tictactoe-server. The default is `http://localhost:3001`.
 
 ## Run
@@ -17,6 +17,12 @@ npm run dev
 ```
 
 The app answers on http://localhost:3000.
+
+## How to play
+
+1. Open the app and type a name. There is no registration. The name and the player the server gives you are kept in the browser (`localStorage`), so you are not asked again.
+2. Press **New game**. The game page shows a link to send.
+3. Your friend opens the link, types a name and joins. Both names then show on the page.
 
 ## Checks
 
