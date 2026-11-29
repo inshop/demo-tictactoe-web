@@ -12,4 +12,5 @@
 - New page `/stats` with a table of games played, wins, losses and draws per player and a list of the latest games, with loading, 'No games yet' and error states.
 - A 'Stats' link on the home page and a 'Home' link on the stats page.
 - Stats calls (`GET /stats/players`, `GET /stats/games`) in the HTTP server client.
+- Game screen on `/game/<id>`: a 3x3 board that updates in real time through the new `socket.io-client` dependency, a result popup with a Play again button and the rematch flow, and a notice when the opponent leaves.
 - Installs use `npm ci` with the committed `package-lock.json`.

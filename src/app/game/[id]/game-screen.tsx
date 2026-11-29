@@ -1,16 +1,13 @@
 'use client';
 
 import Container from '@mui/material/Container';
-import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import type { Player } from '../../../client/server-client';
 import { GameError } from '../../../components/game-error';
-import { InviteLink } from '../../../components/invite-link';
 import { NamePrompt } from '../../../components/name-prompt';
-import { PlayingAs } from '../../../components/playing-as';
-import { SeatedPlayers } from '../../../components/seated-players';
 import { gameErrorMessage } from '../../error-messages';
 import { useStoredPlayer } from '../../use-stored-player';
+import { LiveGame } from './live-game';
 import { useGameSeat } from './use-game-seat';
 
 function GameBody({ gameId, player }: { gameId: string; player: Player }) {
@@ -20,19 +17,7 @@ function GameBody({ gameId, player }: { gameId: string; player: Player }) {
   if (seat.status === 'error') {
     return <GameError message={gameErrorMessage(seat.error)} />;
   }
-  const { x, o } = seat.game;
-  return (
-    <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
-      <PlayingAs name={player.name} />
-      {o === null ? (
-        <InviteLink
-          link={new URL(`/game/${gameId}`, window.location.origin).href}
-        />
-      ) : (
-        <SeatedPlayers names={[x.name, o.name]} />
-      )}
-    </Stack>
-  );
+  return <LiveGame gameId={gameId} player={player} initialGame={seat.game} />;
 }
 
 export function GameScreen({ gameId }: { gameId: string }) {

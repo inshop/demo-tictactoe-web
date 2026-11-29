@@ -7,25 +7,15 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import NextLink from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
 import { NamePrompt } from '../components/name-prompt';
 import { PlayingAs } from '../components/playing-as';
 import { GENERIC_ERROR } from './error-messages';
-import { useServerClient } from './server-client-context';
+import { useNewGame } from './use-new-game';
 import { useStoredPlayer } from './use-stored-player';
 
 export default function Home() {
-  const router = useRouter();
-  const client = useServerClient();
   const { player, register, registerError } = useStoredPlayer();
-  const [newGameFailed, setNewGameFailed] = useState(false);
-
-  async function startGame(token: string) {
-    const result = await client.createGame(token);
-    setNewGameFailed(!result.ok);
-    if (result.ok) router.push(`/game/${result.value.id}`);
-  }
+  const { startGame, failed: newGameFailed } = useNewGame();
 
   return (
     <Container>
